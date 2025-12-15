@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover" />
+  <title>범서의 도박장!</title>
+  <style>
+    :root{
+      --bg0:#070A12; --bg1:#0B1020;
+      --text:#EAF0FF; --muted:#B8C3E6;
+      --good:#56F2A7; --winBlue:#29D3FF; --loseRed:#FF5C7A; --warn:#FFD15C;
+      --accent:#7C5CFF; --accent2:#29D3FF;
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo","Noto Sans KR", Arial, sans-serif;
+    }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html,body{ height:100%; }
+    body{
+      margin:0; font-family:var(--sans); color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(124,92,255,.25), transparent 60%),
+        radial-gradient(900px 600px at 85% 15%, rgba(41,211,255,.18), transparent 55%),
+        radial-gradient(700px 700px at 50% 120%, rgba(86,242,167,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    .wrap{ max-width:1100px; margin:0 auto; padding:22px 16px 34px; }
+    .topbar{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+    .brand{ display:flex; align-items:center; gap:12px; user-select:none; }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 14px 30px rgba(124,92,255,.25);
+      position:relative; overflow:hidden;
+    }
+    .logo:before{
+      content:""; position:absolute; inset:-60% -40%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), transparent 55%);
+      transform: rotate(25deg);
+    }
+    h1{ margin:0; font-size:20px; font-weight:1000; letter-spacing:-.4px; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size:12.5px; }
+
+    .btn{
+      appearance:none; border:0; cursor:pointer; user-select:none; touch-action: manipulation;
+      color:var(--text); padding: 12px 14px; border-radius: 14px; font-weight: 900;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(41,211,255,.85));
+      box-shadow: 0 14px 34px rgba(0,0,0,.35);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+    .btn:active{ transform: translateY(0px); filter: brightness(.98); }
+    .btn.secondary{ background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); box-shadow:none; }
+    .btn.danger{ background: rgba(255,92,122,.14); border:1px solid rgba(255,92,122,.28); color:#FFD9E0; box-shadow:none; }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; transform:none !important; filter:none !important; }
+
+    .musicBar{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .musicBtn{
+      padding: 10px 12px; border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(234,240,255,.90);
+      font-weight:1000; cursor:pointer; touch-action: manipulation;
+    }
+    .slider{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+    input[type="range"]{ accent-color: var(--accent2); }
+
+    .grid{ display:grid; grid-template-columns: 360px 1fr; gap:14px; }
+    @media (max-width: 940px){ .grid{ grid-template-columns:1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .head{
+      padding: 14px 14px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .head h2{ margin:0; font-size:14px; letter-spacing:-.2px; }
+    .pill{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .body{ padding: 14px; }
+
+    .stats{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top: 10px; }
+    .stat{
+      border-radius: 16px; padding: 12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .stat .k{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .stat .v{ font-size:18px; font-weight:1000; letter-spacing:-.3px; }
+    .stat .sub{ margin-top:6px; color:#8FA0D6; font-size:12px; font-family:var(--mono); }
+
+    .games{ display:grid; grid-template-columns: 1fr; gap:10px; }
+    .gameItem{
+      padding: 12px; border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      cursor:pointer; touch-action: manipulation;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .gameItem:hover{ transform: translateY(-1px); border-color: rgba(41,211,255,.22); background: rgba(41,211,255,.06); }
+    .gameItem.active{ border-color: rgba(124,92,255,.35); background: rgba(124,92,255,.12); }
+    .gameItem h3{ margin:0; font-size:14px; font-weight:1000; letter-spacing:-.2px; }
+    .gameItem p{ margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.4; }
+    .tags{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; align-items:center; min-width: 150px; }
+    .tag{ font-size:11px; padding:5px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: var(--muted); font-family: var(--mono); white-space:nowrap; }
+    .tag.win{ border-color: rgba(41,211,255,.28); color: rgba(41,211,255,.95); background: rgba(41,211,255,.08); }
+    .tag.warn{ border-color: rgba(255,209,92,.25); color: rgba(255,209,92,.95); background: rgba(255,209,92,.08); }
+
+    label{ font-size:12px; color:var(--muted); display:flex; align-items:center; gap:8px; }
+    input, select{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(7,10,18,.55);
+      color: var(--text);
+      outline:none;
+      font-weight:900;
+      letter-spacing:.2px;
+      touch-action: manipulation;
+    }
+    input:focus, select:focus{
+      border-color: rgba(41,211,255,.35);
+      box-shadow: 0 0 0 4px rgba(41,211,255,.12);
+    }
+
+    .hint{
+      margin-top: 10px; font-size: 12px; color: var(--muted); line-height:1.5;
+      background: rgba(255,255,255,.04);
+      border:1px dashed rgba(255,255,255,.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      white-space:pre-wrap;
+    }
+    .hint b{ color:#fff; }
+    .panel{ display:flex; flex-direction:column; gap:14px; }
+
+    .arena{
+      display:grid; grid-template-columns: 320px 1fr; gap:12px; align-items:stretch;
+    }
+    @media (max-width: 940px){ .arena{ grid-template-columns: 1fr; } }
+
+    .stage{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(7,10,18,.35);
+      overflow:hidden;
+      position:relative;
+      min-height: 240px;
+    }
+    .stageHeader{
+      position:absolute; top:10px; left:10px; right:10px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      z-index:3; pointer-events:none;
+    }
+    .stageHeader .badge{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(234,240,255,.78);
+      font-family: var(--mono);
+    }
+    .countdown{
+      font-size:18px; font-weight:1000; letter-spacing:-.4px;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 10px 30px rgba(0,0,0,.45);
+    }
+
+    /* Dice 3D */
+    .diceWrap{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; perspective: 900px; }
+    .dice{
+      width: 120px; height:120px; position:relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-18deg) rotateY(22deg);
+      transition: transform 1s cubic-bezier(.15,.9,.15,1);
+      filter: drop-shadow(0 24px 30px rgba(0,0,0,.55));
+    }
+    .face{
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(210,222,255,.85));
+      border: 2px solid rgba(0,0,0,.12);
+      border-radius: 18px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .pipGrid{
+      width: 72%; height:72%;
+      display:grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); gap: 10%;
+    }
+    .pip{ width: 14px; height:14px; border-radius:999px; background: rgba(10,16,32,.82); box-shadow: inset 0 2px 0 rgba(255,255,255,.12); opacity:0; }
+    .face[data-pips="1"] .pip.p5{ opacity:1; }
+    .face[data-pips="2"] .pip.p1,.face[data-pips="2"] .pip.p9{ opacity:1; }
+    .face[data-pips="3"] .pip.p1,.face[data-pips="3"] .pip.p5,.face[data-pips="3"] .pip.p9{ opacity:1; }
+    .face[data-pips="4"] .pip.p1,.face[data-pips="4"] .pip.p3,.face[data-pips="4"] .pip.p7,.face[data-pips="4"] .pip.p9{ opacity:1; }
+    .face[data-pips="5"] .pip.p1,.face[data-pips="5"] .pip.p3,.face[data-pips="5"] .pip.p5,.face[data-pips="5"] .pip.p7,.face[data-pips="5"] .pip.p9{ opacity:1; }
+    .face[data-pips="6"] .pip.p1,.face[data-pips="6"] .pip.p3,.face[data-pips="6"] .pip.p4,.face[data-pips="6"] .pip.p6,.face[data-pips="6"] .pip.p7,.face[data-pips="6"] .pip.p9{ opacity:1; }
+    .face.front  { transform: translateZ(60px); }
+    .face.back   { transform: rotateY(180deg) translateZ(60px); }
+    .face.right  { transform: rotateY( 90deg) translateZ(60px); }
+    .face.left   { transform: rotateY(-90deg) translateZ(60px); }
+    .face.top    { transform: rotateX( 90deg) translateZ(60px); }
+    .face.bottom { transform: rotateX(-90deg) translateZ(60px); }
+
+    /* Roulette Canvas */
+    .rouletteWrap{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    }
+    #rouletteCanvas{
+      width: 220px; height:220px;
+      filter: drop-shadow(0 24px 34px rgba(0,0,0,.55));
+    }
+    .pointer{
+      width:0;height:0;
+      border-left: 14px solid transparent;
+      border-right:14px solid transparent;
+      border-bottom: 26px solid rgba(255,255,255,.92);
+      position:absolute; top: 12px; left: 50%;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.55));
+      z-index: 4;
+      pointer-events:none;
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(10px);
+      display:none; align-items:center; justify-content:center;
+      padding: 18px; z-index: 999;
+    }
+    .modal{
+      width:min(560px, 100%);
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      box-shadow: 0 28px 80px rgba(0,0,0,.6);
+      overflow:hidden;
+    }
+    .modalTop{
+      padding: 16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .modalTop .t{ font-weight:1000; letter-spacing:-.2px; }
+    .modalBody{ padding: 18px 16px 16px; }
+    .bigWin{
+      font-size: 44px; font-weight: 1000; letter-spacing:-1.2px; margin:0;
+      text-align:center; color: var(--winBlue);
+      text-shadow: 0 18px 60px rgba(41,211,255,.35);
+    }
+    .bigLose{
+      font-size: 36px; font-weight: 1000; letter-spacing:-.8px; margin:0;
+      text-align:center; color: var(--loseRed);
+      text-shadow: 0 18px 60px rgba(255,92,122,.25);
+    }
+    .modalDesc{
+      margin: 12px 0 0; text-align:center;
+      color: rgba(234,240,255,.75);
+      font-size: 13px; line-height:1.45;
+      font-family: var(--mono);
+      white-space:pre-wrap;
+    }
+    .modalActions{ display:flex; gap:10px; justify-content:center; padding: 0 16px 16px; }
+
+    /* Log */
+    .log{
+      max-height: 280px; overflow:auto;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(7,10,18,.35);
+    }
+    table{ width:100%; border-collapse:collapse; font-size:12px; }
+    th,td{ padding: 10px; border-bottom:1px solid rgba(255,255,255,.06); text-align:left; vertical-align:top; }
+    th{
+      position:sticky; top:0;
+      background: rgba(15,23,51,.92);
+      backdrop-filter: blur(8px);
+      z-index:2;
+      font-size:11px; color: var(--muted); letter-spacing:.2px;
+    }
+    .delta.plus{ color: var(--good); font-weight: 1000; }
+    .delta.minus{ color: var(--loseRed); font-weight: 1000; }
+    .hide{ display:none !important; }
+
+    /* Start / GameOver Fullscreen */
+    .screen{
+      position:fixed; inset:0; z-index: 2000;
+      display:none; align-items:center; justify-content:center;
+      padding: 18px;
+      background:
+        radial-gradient(1200px 700px at 20% 15%, rgba(124,92,255,.30), transparent 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(41,211,255,.20), transparent 55%),
+        rgba(0,0,0,.60);
+      backdrop-filter: blur(14px);
+    }
+    .screen.show{ display:flex; }
+    .screenCard{
+      width:min(720px, 100%);
+      border-radius: 26px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      box-shadow: 0 40px 120px rgba(0,0,0,.75);
+      overflow:hidden;
+    }
+    .screenTop{
+      padding: 20px 18px 14px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .screenTitle{
+      margin:0;
+      font-size: 34px;
+      font-weight: 1000;
+      letter-spacing:-1.1px;
+      background: linear-gradient(90deg, #fff, rgba(255,255,255,.65));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .screenSubtitle{
+      margin: 10px 0 0;
+      color: rgba(234,240,255,.80);
+      font-size: 14px;
+      line-height:1.5;
+    }
+    .screenBody{ padding: 16px 18px 18px; }
+    .bigAsk{
+      font-size: 16px;
+      font-weight: 1000;
+      letter-spacing:-.2px;
+      margin: 0 0 10px;
+    }
+    .screenRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+    .field{ display:flex; flex-direction:column; gap:6px; flex:1; min-width: 170px; }
+    .screenFooter{
+      padding: 14px 18px 18px;
+      display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    }
+    .summaryGrid{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 520px){ .summaryGrid{ grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body>
+  <!-- START SCREEN -->
+  <div class="screen" id="startScreen" role="dialog" aria-modal="true">
+    <div class="screenCard">
+      <div class="screenTop">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h2 class="screenTitle">범서의 도박장에 온 것을 환영합니다</h2>
+            <div class="screenSubtitle">가짜 돈으로 “확률이 왜 불리한지” 체감하는 교육용 시뮬레이터</div>
+          </div>
+        </div>
+      </div>
+      <div class="screenBody">
+        <p class="bigAsk">돈을 얼마 넣고 시작 하시겠습니까?</p>
+        <div class="screenRow">
+          <div class="field">
+            <label for="startMoney2">시작 금액(₩) <span class="pill">최소 1000</span></label>
+            <input id="startMoney2" type="number" min="1000" step="1" placeholder="예: 100000" />
+          </div>
+          <button class="btn" id="btnEnter2">입장</button>
+        </div>
+        <div class="hint" style="margin-top:12px;">
+          ※ 현금화/충전/경품 없음. 전부 가짜 돈. (교육 목적)
+        </div>
+      </div>
+      <div class="screenFooter">
+        <button class="musicBtn" id="btnMusic2">🎵 음악 켜기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div class="screen" id="gameOverScreen" role="dialog" aria-modal="true">
+    <div class="screenCard">
+      <div class="screenTop">
+        <h2 class="screenTitle">수고하셨습니다</h2>
+        <div class="screenSubtitle">돈을 다 잃으셔서 게임을 종료합니다.</div>
+      </div>
+      <div class="screenBody">
+        <div class="summaryGrid">
+          <div class="stat">
+            <div class="k">출발 금액</div>
+            <div class="v" id="goStart">₩0</div>
+            <div class="sub">START</div>
+          </div>
+          <div class="stat">
+            <div class="k">최고로 따봤던 금액(최고 잔액)</div>
+            <div class="v" id="goPeak">₩0</div>
+            <div class="sub">PEAK</div>
+          </div>
+          <div class="stat">
+            <div class="k">플레이 횟수</div>
+            <div class="v" id="goPlays">0</div>
+            <div class="sub">PLAYS</div>
+          </div>
+          <div class="stat">
+            <div class="k">최종 잔액</div>
+            <div class="v" id="goEnd">₩0</div>
+            <div class="sub">END</div>
+          </div>
+        </div>
+
+        <div class="hint" style="margin-top:12px; white-space:normal;">
+          아래는 이번 세션의 <b>플레이 기록</b>이야.
+        </div>
+
+        <div class="log" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:92px;">시간</th>
+                <th style="width:160px;">게임</th>
+                <th>선택</th>
+                <th style="width:110px;">베팅</th>
+                <th style="width:120px;">결과</th>
+                <th style="width:120px;">변동</th>
+                <th style="width:120px;">잔액</th>
+              </tr>
+            </thead>
+            <tbody id="goLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="screenFooter">
+        <button class="btn" id="btnRestart">다시 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" id="mainApp">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>범서의 도박장!</h1>
+          <div class="sub">환영합니다! · 가짜 돈 전용 · “1~n 맞추면 몇 배” 시스템</div>
+        </div>
+      </div>
+
+      <div class="musicBar">
+        <button class="musicBtn" id="btnMusic">🎵 음악 켜기</button>
+        <div class="slider">
+          <span>볼륨</span>
+          <input id="vol" type="range" min="0" max="1" step="0.01" value="0.5" />
+        </div>
+        <button class="btn secondary" id="btnExport">기록 내보내기</button>
+        <button class="btn danger" id="btnReset">초기화</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card">
+        <div class="head">
+          <h2>자금</h2>
+          <span class="pill">시뮬레이션</span>
+        </div>
+        <div class="body">
+          <div class="stats">
+            <div class="stat">
+              <div class="k">출발 금액</div>
+              <div class="v" id="statStart">₩0</div>
+              <div class="sub">START</div>
+            </div>
+            <div class="stat">
+              <div class="k">현재 금액</div>
+              <div class="v" id="statNow">₩0</div>
+              <div class="sub">NOW</div>
+            </div>
+            <div class="stat">
+              <div class="k">누적 손익</div>
+              <div class="v" id="statPnl">₩0</div>
+              <div class="sub">P/L</div>
+            </div>
+            <div class="stat">
+              <div class="k">플레이 횟수</div>
+              <div class="v" id="statPlays">0</div>
+              <div class="sub">PLAYS</div>
+            </div>
+          </div>
+
+          <div class="hint" style="margin-top:12px; white-space:normal;">
+            <b>주의:</b> 교육용. 현금화/충전/경품 기능은 넣지 마.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="panel">
+        <div class="card">
+          <div class="head">
+            <h2>게임 선택</h2>
+            <span class="pill" id="gameCount">0 games</span>
+          </div>
+          <div class="body">
+            <div class="games" id="gameList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head">
+            <h2 id="playTitle">플레이</h2>
+            <span class="pill" id="playMeta">게임을 선택해줘</span>
+          </div>
+          <div class="body">
+            <div class="arena hide" id="arena">
+              <div class="stage">
+                <div class="stageHeader">
+                  <div class="badge" id="stageBadge">READY</div>
+                  <div class="countdown" id="countdown"></div>
+                </div>
+
+                <!-- Dice -->
+                <div id="diceStage" class="diceWrap hide" aria-hidden="true">
+                  <div class="dice" id="dice">
+                    <div class="face front" data-pips="1"><div class="pipGrid">
+                      <div class="pip p1"></div><div class="pip p2"></div><div class="pip p3"></div>
+                      <div class="pip p4"></div><div class="pip p5"></div><div class="pip p6"></div>
+                      <div class="pip p7"></div><div class="pip p8"></div><div class="pip p9"></div>
+                    </div></div>
+                    <div class="face back" data-pips="2"><div class="pipGrid">
+                      <div class="pip p1"></div><div class="pip p2"></div><div class="pip p3"></div>
+                      <div class="pip p4"></div><div class="pip p5"></div><div class="pip p6"></div>
+                      <div class="pip p7"></div><div class="pip p8"></div><div class="pip p9"></div>
+                    </div></div>
+                    <div class="face right" data-pips="3"><div class="pipGrid">
+                      <div class="pip p1"></div><div class="pip p2"></div><div class="pip p3"></div>
+                      <div class="pip p4"></div><div class="pip p5"></div><div class="pip p6"></div>
+                      <div class="pip p7"></div><div class="pip p8"></div><div class="pip p9"></div>
+                    </div></div>
+                    <div class="face left" data-pips="4"><div class="pipGrid">
+                      <div class="pip p1"></div><div class="pip p2"></div><div class="pip p3"></div>
+                      <div class="pip p4"></div><div class="pip p5"></div><div class="pip p6"></div>
+                      <div class="pip p7"></div><div class="pip p8"></div><div class="pip p9"></div>
+                    </div></div>
+                    <div class="face top" data-pips="5"><div class="pipGrid">
+                      <div class="pip p1"></div><div class="pip p2"></div><div class="pip p3"></div>
+                      <div class="pip p4"></div><div class="pip p5"></div><div class="pip p6"></div>
+                      <div class="pip p7"></div><div class="pip p8"></div><div class="pip p9"></div>
+                    </div></div>
+                    <div class="face bottom" data-pips="6"><div class="pipGrid">
+                      <div class="pip p1"></div><div class="pip p2"></div><div class="pip p3"></div>
+                      <div class="pip p4"></div><div class="pip p5"></div><div class="pip p6"></div>
+                      <div class="pip p7"></div><div class="pip p8"></div><div class="pip p9"></div>
+                    </div></div>
+                  </div>
+                </div>
+
+                <!-- Roulette (Canvas N-slices) -->
+                <div id="rouletteStage" class="rouletteWrap hide" aria-hidden="true">
+                  <div class="pointer"></div>
+                  <canvas id="rouletteCanvas" width="440" height="440"></canvas>
+                </div>
+              </div>
+
+              <div>
+                <div class="screenRow" style="padding:0;">
+                  <div class="field">
+                    <label for="bet">베팅 금액(₩)</label>
+                    <input id="bet" type="number" min="1" step="1" placeholder="예: 1000" />
+                  </div>
+
+                  <div class="field" id="rouletteNField" style="display:none;">
+                    <label for="rouletteN">룰렛 최대 숫자 N (1~N)</label>
+                    <input id="rouletteN" type="number" min="2" max="300" step="1" value="37" />
+                  </div>
+
+                  <div class="field">
+                    <label for="option">선택</label>
+                    <select id="option"></select>
+                  </div>
+                </div>
+
+                <div class="screenRow" style="margin-top:10px; padding:0;">
+                  <button class="btn" id="btnPlay">플레이</button>
+                  <button class="btn secondary" id="btnAllIn">올인</button>
+                </div>
+
+                <div class="hint" id="rulesBox" style="margin-top:10px;">
+                  게임을 선택하면 규칙이 여기 표시돼.
+                </div>
+              </div>
+            </div>
+
+            <div id="playEmpty">
+              <div class="hint" style="white-space:normal;">
+                게임을 고르면 <b>주사위/룰렛 모션</b>과 함께 긴장감 있게 굴러가!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head">
+            <h2>플레이 로그</h2>
+            <span class="pill" id="logMeta">0 rows</span>
+          </div>
+          <div class="body">
+            <div class="log">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:92px;">시간</th>
+                    <th style="width:160px;">게임</th>
+                    <th>선택</th>
+                    <th style="width:110px;">베팅</th>
+                    <th style="width:120px;">결과</th>
+                    <th style="width:120px;">변동</th>
+                    <th style="width:120px;">잔액</th>
+                  </tr>
+                </thead>
+                <tbody id="logBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN/LOSE MODAL -->
+  <div class="modalBack" id="modalBack" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalTop">
+        <div class="t" id="modalTitle">결과</div>
+        <span class="pill" id="modalPill">OK</span>
+      </div>
+      <div class="modalBody">
+        <p class="bigWin hide" id="modalWinText">+₩0</p>
+        <p class="bigLose hide" id="modalLoseText">실패…</p>
+        <div class="modalDesc" id="modalDesc"></div>
+      </div>
+      <div class="modalActions">
+        <button class="btn" id="modalOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ====================== UTIL ====================== */
+const KRW = (n) => "₩" + Math.floor(n).toLocaleString("ko-KR");
+const nowTime = () => {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,"0");
+  const mm = String(d.getMinutes()).padStart(2,"0");
+  const ss = String(d.getSeconds()).padStart(2,"0");
+  return `${hh}:${mm}:${ss}`;
+};
+const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2**32;
+const sleep = (ms)=>new Promise(res=>setTimeout(res,ms));
+
+const STORAGE_KEY = "beomseo_casino_v4_canvas_roulette";
+
+/* ====================== STATE ====================== */
+const state = {
+  started: false,
+  startMoney: 0,
+  money: 0,
+  peakMoney: 0,
+  plays: 0,
+  selectedGameId: null,
+  logs: []
+};
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function load(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return;
+  try{ Object.assign(state, JSON.parse(raw)); }catch(e){}
+}
+function hardReset(){ localStorage.removeItem(STORAGE_KEY); location.reload(); }
+
+/* ====================== DOM ====================== */
+const el = (id)=>document.getElementById(id);
+
+const startScreen = el("startScreen");
+const startMoney2 = el("startMoney2");
+const btnEnter2 = el("btnEnter2");
+const btnMusic2 = el("btnMusic2");
+
+const gameOverScreen = el("gameOverScreen");
+const btnRestart = el("btnRestart");
+const goStart = el("goStart");
+const goPeak = el("goPeak");
+const goPlays = el("goPlays");
+const goEnd = el("goEnd");
+const goLogBody = el("goLogBody");
+
+const statStart = el("statStart");
+const statNow = el("statNow");
+const statPnl = el("statPnl");
+const statPlays = el("statPlays");
+
+const gameList = el("gameList");
+const gameCount = el("gameCount");
+const playEmpty = el("playEmpty");
+const arena = el("arena");
+const playTitle = el("playTitle");
+const playMeta = el("playMeta");
+const betInput = el("bet");
+const optionSelect = el("option");
+const btnPlay = el("btnPlay");
+const btnAllIn = el("btnAllIn");
+const rulesBox = el("rulesBox");
+
+const rouletteNField = el("rouletteNField");
+const rouletteN = el("rouletteN");
+
+const diceStage = el("diceStage");
+const rouletteStage = el("rouletteStage");
+const dice = el("dice");
+
+const stageBadge = el("stageBadge");
+const countdown = el("countdown");
+
+const rouletteCanvas = el("rouletteCanvas");
+const rctx = rouletteCanvas.getContext("2d");
+
+const logBody = el("logBody");
+const logMeta = el("logMeta");
+
+const btnReset = el("btnReset");
+const btnExport = el("btnExport");
+
+const modalBack = el("modalBack");
+const modalTitle = el("modalTitle");
+const modalPill = el("modalPill");
+const modalWinText = el("modalWinText");
+const modalLoseText = el("modalLoseText");
+const modalDesc = el("modalDesc");
+const modalOk = el("modalOk");
+
+/* ====================== MUSIC (ehqkr.mp3) ====================== */
+const audio = new Audio("ehqkr.mp3");
+audio.loop = true;
+audio.volume = 0.5;
+let musicOn = false;
+
+const btnMusic = el("btnMusic");
+const vol = el("vol");
+vol.addEventListener("input", ()=>{ audio.volume = Number(vol.value); });
+
+async function toggleMusic(){
+  try{
+    if(!musicOn){
+      await audio.play();
+      musicOn = true;
+      btnMusic.textContent = "🔇 음악 끄기";
+      btnMusic2.textContent = "🔇 음악 끄기";
+    }else{
+      audio.pause();
+      musicOn = false;
+      btnMusic.textContent = "🎵 음악 켜기";
+      btnMusic2.textContent = "🎵 음악 켜기";
+    }
+  }catch(e){
+    alert("브라우저 정책 때문에 자동재생이 막혔어. 다시 한 번 눌러줘!");
+  }
+}
+btnMusic.addEventListener("click", toggleMusic);
+btnMusic2.addEventListener("click", toggleMusic);
+
+/* ====================== MODAL ====================== */
+function openModal({win, amount, title, desc, pill}){
+  modalTitle.textContent = title ?? "결과";
+  modalPill.textContent = pill ?? "OK";
+  modalWinText.classList.toggle("hide", !win);
+  modalLoseText.classList.toggle("hide", win);
+  if(win) modalWinText.textContent = `+${KRW(amount)}`;
+  modalDesc.textContent = desc ?? "";
+  modalBack.style.display = "flex";
+}
+function closeModal(){ modalBack.style.display = "none"; }
+modalOk.addEventListener("click", closeModal);
+modalBack.addEventListener("click", (e)=>{ if(e.target === modalBack) closeModal(); });
+
+/* ====================== GAMES ====================== */
+/* 주사위: 간단 하우스엣지 2% */
+const HOUSE_EDGE_DICE = 0.02;
+
+/* 룰렛: 유럽식 단일숫자 룰렛과 동일 기대값(-1/37×bet) 유지 */
+const games = [
+  {
+    id: "dice_range",
+    name: "주사위 던지기",
+    desc: "범위를 작게 잡을수록 성공확률↓ 대신 ‘몇 배’↑.",
+    kind: "dice",
+    options: () => {
+      const arr = [];
+      for(let n=1;n<=6;n++){
+        const pWin = n/6;
+        const fairProfitMult = (6/n - 1);
+        const profitMult = fairProfitMult * (1 - HOUSE_EDGE_DICE);
+        const totalMult = 1 + profitMult;
+        arr.push({
+          value: String(n),
+          label: `1~${n} 맞추기 (성공확률 ${(pWin*100).toFixed(1)}%)`,
+          n, pWin, profitMult, totalMult
+        });
+      }
+      return arr;
+    },
+    rulesText: (opt) => [
+      `규칙: 주사위를 굴려서 결과가 1~${opt.n}이면 성공! 아니면 실패.`,
+      `성공 확률: ${opt.n}/6 (약 ${(opt.pWin*100).toFixed(1)}%)`,
+      `실패: 베팅 전부 잃음 (-베팅)`,
+      `성공: (원금 포함) 베팅 × ${opt.totalMult.toFixed(3)}배`,
+      `성공: (순이익) 베팅 × ${opt.profitMult.toFixed(3)} 만큼 획득`,
+      `※ 하우스엣지 약 ${(HOUSE_EDGE_DICE*100).toFixed(2)}% 반영`
+    ].join("\n"),
+    resolve: ({bet, opt}) => {
+      const roll = Math.floor(rnd()*6)+1;
+      const win = roll <= opt.n;
+      if(!win) return { roll, win, delta: -bet, winProfit: 0 };
+      const profit = Math.floor(bet * opt.profitMult);
+      return { roll, win, delta: profit, winProfit: profit };
+    }
+  },
+
+  {
+    id: "roulette_single",
+    name: "룰렛 (숫자 1개, 1~N)",
+    desc: "N을 키우면 성공확률이 1/N로 내려가고, 그에 맞춰 보상이 커져.",
+    kind: "roulette",
+
+    getN: () => {
+      const n = Math.floor(Number(rouletteN?.value ?? 37));
+      return Math.max(2, Math.min(300, Number.isFinite(n) ? n : 37));
+    },
+
+    options: function () {
+      const N = this.getN();
+      const arr = [];
+      for (let i = 1; i <= N; i++) arr.push({ value: String(i), label: `숫자 ${i}` });
+      return arr;
+    },
+
+    payoutProfitMult: function () {
+      const N = this.getN();
+      return (N - 1) - (N / 37);
+    },
+
+    rulesText: function () {
+      const N = this.getN();
+      const p = 1 / N;
+      const k = this.payoutProfitMult();
+      const total = 1 + k;
+      return [
+        `설정: 1~${N} 중 숫자 1개를 고름.`,
+        `성공 확률: 1/${N} (약 ${(p * 100).toFixed(2)}%)`,
+        `성공 시(순이익): 베팅 × ${k.toFixed(3)}`,
+        `성공 시(원금 포함): 베팅 × ${total.toFixed(3)}`,
+        `실패: 베팅 전부 잃음 (-베팅)`,
+        `※ 유럽식 단일숫자 룰렛과 동일 기대값(-1/37×베팅) 유지`
+      ].join("\n");
+    },
+
+    resolve: function ({ bet, optVal }) {
+      const N = this.getN();
+      const roll = Math.floor(rnd() * N) + 1;
+      const win = String(roll) === String(optVal);
+      if (!win) return { roll, win, delta: -bet, winProfit: 0 };
+
+      const k = this.payoutProfitMult();
+      const profit = Math.floor(bet * k);
+      return { roll, win, delta: profit, winProfit: profit };
+    }
+  }
+];
+
+const gamesById = Object.fromEntries(games.map(g=>[g.id,g]));
+
+/* ====================== UI RENDER ====================== */
+function renderWallet(){
+  statStart.textContent = KRW(state.startMoney);
+  statNow.textContent = KRW(state.money);
+  const pnl = state.money - state.startMoney;
+  statPnl.textContent = (pnl>=0? "+":"-") + KRW(Math.abs(pnl));
+  statPnl.style.color = pnl>=0 ? "var(--good)" : "var(--loseRed)";
+  statPlays.textContent = String(state.plays);
+}
+
+function renderGames(){
+  gameCount.textContent = `${games.length} games`;
+  gameList.innerHTML = "";
+  for(const g of games){
+    const item = document.createElement("div");
+    item.className = "gameItem" + (state.selectedGameId===g.id ? " active":"");
+    item.addEventListener("click", ()=>selectGame(g.id), {passive:true});
+
+    const left = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = g.name;
+    const p = document.createElement("p"); p.textContent = g.desc;
+    left.append(h,p);
+
+    const tags = document.createElement("div"); tags.className="tags";
+    const t1 = document.createElement("span"); t1.className="tag win"; t1.textContent = (g.kind==="dice"?"DICE":"ROULETTE");
+    const t2 = document.createElement("span"); t2.className="tag warn"; t2.textContent="FAKE-MONEY";
+    tags.append(t1,t2);
+
+    item.append(left,tags);
+    gameList.appendChild(item);
+  }
+}
+
+function renderPlayPanel(){
+  const gid = state.selectedGameId;
+  if(!gid){
+    playEmpty.classList.remove("hide");
+    arena.classList.add("hide");
+    playTitle.textContent = "플레이";
+    playMeta.textContent = "게임을 선택해줘";
+    rouletteNField.style.display = "none";
+    return;
+  }
+
+  playEmpty.classList.add("hide");
+  arena.classList.remove("hide");
+
+  const g = gamesById[gid];
+  playTitle.textContent = g.name;
+  playMeta.textContent = (g.kind==="dice") ? "1~n 맞추면 몇 배 (주사위 3D 굴림)" : "1~N 설정 + 숫자 1개 (Canvas 룰렛)";
+
+  rouletteNField.style.display = (g.kind==="roulette") ? "block" : "none";
+
+  if(g.kind==="dice"){
+    diceStage.classList.remove("hide");
+    rouletteStage.classList.add("hide");
+    stageBadge.textContent = "DICE READY";
+  }else{
+    diceStage.classList.add("hide");
+    rouletteStage.classList.remove("hide");
+    stageBadge.textContent = "ROULETTE READY";
+    // 룰렛은 캔버스 초기 렌더
+    const N = gamesById["roulette_single"].getN();
+    rouletteAngle = normalizeAngle(rouletteAngle);
+    drawRouletteWheel(N, rouletteAngle);
+  }
+  countdown.textContent = "";
+
+  optionSelect.innerHTML = "";
+  const opts = g.options();
+  for(const o of opts){
+    const op = document.createElement("option");
+    op.value = o.value;
+    op.textContent = o.label;
+    optionSelect.appendChild(op);
+  }
+
+  betInput.value = betInput.value || "1000";
+
+  if(g.kind==="dice") rulesBox.textContent = g.rulesText(opts[0]);
+  else rulesBox.textContent = g.rulesText();
+}
+
+function renderLog(){
+  logBody.innerHTML = "";
+  const rows = state.logs.slice().reverse();
+  for(const r of rows){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.t}</td>
+      <td>${r.game}</td>
+      <td>${r.opt}</td>
+      <td>${KRW(r.bet)}</td>
+      <td>${r.result}</td>
+      <td class="delta ${r.delta>=0?'plus':'minus'}">${(r.delta>=0?'+':'-')}${KRW(Math.abs(r.delta))}</td>
+      <td>${KRW(r.balance)}</td>
+    `;
+    logBody.appendChild(tr);
+  }
+  logMeta.textContent = `${state.logs.length} rows`;
+}
+
+function renderAll(){
+  renderWallet();
+  renderGames();
+  renderPlayPanel();
+  renderLog();
+}
+
+/* ====================== START / GAMEOVER ====================== */
+function showStartScreen(){
+  startScreen.classList.add("show");
+  gameOverScreen.classList.remove("show");
+}
+function hideStartScreen(){ startScreen.classList.remove("show"); }
+
+function showGameOver(){
+  modalBack.style.display = "none";
+
+  goStart.textContent = KRW(state.startMoney);
+  goPeak.textContent = KRW(state.peakMoney);
+  goPlays.textContent = String(state.plays);
+  goEnd.textContent = KRW(state.money);
+
+  goLogBody.innerHTML = "";
+  for(const r of state.logs.slice().reverse()){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.t}</td>
+      <td>${r.game}</td>
+      <td>${r.opt}</td>
+      <td>${KRW(r.bet)}</td>
+      <td>${r.result}</td>
+      <td class="delta ${r.delta>=0?'plus':'minus'}">${(r.delta>=0?'+':'-')}${KRW(Math.abs(r.delta))}</td>
+      <td>${KRW(r.balance)}</td>
+    `;
+    goLogBody.appendChild(tr);
+  }
+
+  gameOverScreen.classList.add("show");
+}
+
+function enterCasinoWithMoney(amount){
+  const v = Math.floor(Number(amount));
+  if(!Number.isFinite(v) || v < 1000){
+    alert("시작 금액은 최소 1000원 이상 입력해줘.");
+    return;
+  }
+  state.started = true;
+  state.startMoney = v;
+  state.money = v;
+  state.peakMoney = v;
+  state.plays = 0;
+  state.logs = [];
+  save();
+  hideStartScreen();
+  renderAll();
+}
+
+/* ====================== RULES CHANGE ====================== */
+function setRulesFromCurrent(){
+  const gid = state.selectedGameId;
+  if(!gid) return;
+  const g = gamesById[gid];
+
+  if(g.kind==="dice"){
+    const optVal = optionSelect.value;
+    const opts = g.options();
+    const opt = opts.find(x=>x.value===optVal) || opts[0];
+    rulesBox.textContent = g.rulesText(opt);
+  }else{
+    rulesBox.textContent = g.rulesText();
+  }
+}
+optionSelect.addEventListener("change", setRulesFromCurrent, {passive:true});
+
+rouletteN.addEventListener("input", () => {
+  if(state.selectedGameId !== "roulette_single") return;
+  renderPlayPanel();
+  setRulesFromCurrent();
+}, { passive:true });
+
+/* ====================== ANIM HELPERS ====================== */
+let busy = false;
+function setStageBadge(text){ stageBadge.textContent = text; }
+function setCountdown(text){ countdown.textContent = text; }
+
+/* ---------- Dice: “진짜 굴림” 느낌 (랜덤 축 회전 → 결과 면 스냅) ---------- */
+const FACE_ORIENT = {
+  1: {x: 0,   y: 0},
+  2: {x: 0,   y: 180},
+  3: {x: 0,   y: -90},
+  4: {x: 0,   y: 90},
+  5: {x: -90, y: 0},
+  6: {x: 90,  y: 0}
+};
+function randInt(a,b){ return Math.floor(rnd()*(b-a+1))+a; }
+function applyDiceTransform(xDeg, yDeg, zDeg){
+  dice.style.transform = `rotateX(${xDeg}deg) rotateY(${yDeg}deg) rotateZ(${zDeg}deg)`;
+}
+async function animateDiceToFace(finalFace){
+  setStageBadge("DICE ROLLING");
+
+  setCountdown("3"); await sleep(280);
+  setCountdown("2"); await sleep(280);
+  setCountdown("1"); await sleep(280);
+  setCountdown("");
+
+  // 1) 랜덤하게 굴리는 단계 (transition off + 여러 번 점프)
+  dice.style.transition = "transform 0s";
+  const jumps = 16;
+  for(let i=0;i<jumps;i++){
+    const x = randInt(-720, 720);
+    const y = randInt(-720, 720);
+    const z = randInt(-720, 720);
+    applyDiceTransform(x,y,z);
+    await sleep(45);
+  }
+
+  // 2) 결과 면으로 “스냅 + 관성” (transition on + 큰 회전수 추가)
+  const base = FACE_ORIENT[finalFace];
+  const extraX = 360 * randInt(2,4);
+  const extraY = 360 * randInt(2,4);
+  const extraZ = 360 * randInt(1,3);
+
+  dice.style.transition = "transform 1.05s cubic-bezier(.12,.95,.18,1)";
+  applyDiceTransform(base.x + extraX, base.y + extraY, extraZ);
+
+  await sleep(1100);
+  setStageBadge("DICE RESULT");
+}
+
+/* ---------- Roulette Canvas: N칸 진짜 그리기 + 포인터에 정확히 멈추기 ---------- */
+let rouletteAngle = 0; // radians
+function normalizeAngle(a){
+  const two = Math.PI*2;
+  a = a % two;
+  if(a < 0) a += two;
+  return a;
+}
+
+function drawRouletteWheel(N, angleRad){
+  const w = rouletteCanvas.width;
+  const h = rouletteCanvas.height;
+  const cx = w/2, cy = h/2;
+  const R = Math.min(w,h)*0.42;
+  const rInner = R*0.64;
+
+  rctx.clearRect(0,0,w,h);
+
+  // glow / outer
+  const grd = rctx.createRadialGradient(cx - R*0.25, cy - R*0.25, R*0.2, cx, cy, R*1.2);
+  grd.addColorStop(0, "rgba(124,92,255,0.30)");
+  grd.addColorStop(1, "rgba(0,0,0,0)");
+  rctx.fillStyle = grd;
+  rctx.beginPath();
+  rctx.arc(cx,cy,R*1.25,0,Math.PI*2);
+  rctx.fill();
+
+  // wheel slices
+  const step = (Math.PI*2)/N;
+
+  // rotate: angleRad means wheel rotated by angleRad (numbers rotate together)
+  // pointer is fixed at "top" (negative y direction). We'll draw starting from top.
+  for(let i=0;i<N;i++){
+    const a1 = -Math.PI/2 + angleRad + i*step;
+    const a2 = a1 + step;
+
+    rctx.beginPath();
+    rctx.moveTo(cx,cy);
+    rctx.arc(cx,cy,R,a1,a2);
+    rctx.closePath();
+
+    rctx.fillStyle = (i%2===0) ? "rgba(29,36,66,0.95)" : "rgba(45,27,58,0.95)";
+    rctx.fill();
+
+    // separators
+    rctx.strokeStyle = "rgba(255,255,255,0.06)";
+    rctx.lineWidth = 2;
+    rctx.stroke();
+
+    // numbers (skip if too dense)
+    const density = N <= 80 ? 1 : (N <= 160 ? 2 : 3); // 1=all,2=every2,3=every3
+    if(i % density === 0){
+      const mid = (a1+a2)/2;
+      const tx = cx + Math.cos(mid) * (R*0.82);
+      const ty = cy + Math.sin(mid) * (R*0.82);
+
+      rctx.save();
+      rctx.translate(tx,ty);
+      rctx.rotate(mid + Math.PI/2);
+      rctx.fillStyle = "rgba(255,255,255,0.92)";
+      rctx.font = `900 ${Math.max(10, Math.min(18, 520/N))}px ${getComputedStyle(document.body).fontFamily}`;
+      rctx.textAlign = "center";
+      rctx.textBaseline = "middle";
+      rctx.fillText(String(i+1), 0, 0);
+      rctx.restore();
+    }
+  }
+
+  // inner ring
+  rctx.beginPath();
+  rctx.arc(cx,cy,rInner,0,Math.PI*2);
+  rctx.fillStyle = "rgba(255,255,255,0.06)";
+  rctx.fill();
+  rctx.strokeStyle = "rgba(255,255,255,0.10)";
+  rctx.lineWidth = 2;
+  rctx.stroke();
+
+  // center cap
+  rctx.beginPath();
+  rctx.arc(cx,cy,rInner*0.45,0,Math.PI*2);
+  rctx.fillStyle = "rgba(124,92,255,0.22)";
+  rctx.fill();
+  rctx.strokeStyle = "rgba(255,255,255,0.10)";
+  rctx.stroke();
+}
+
+function easeOutCubic(t){ return 1 - Math.pow(1-t,3); }
+
+async function animateRouletteToResult(roll, N){
+  setStageBadge("ROULETTE SPIN");
+  setCountdown("...");
+
+  // 목표: roll이 포인터(위)에 오도록 angle을 맞춘다.
+  // i번째(1-based) 슬롯의 중앙이 포인터(위)에 오려면:
+  // -Math.PI/2 + angle + (i-0.5)*step  == -Math.PI/2  (포인터 방향)
+  // => angle == -(i-0.5)*step
+  const step = (Math.PI*2)/N;
+  const target = -((roll - 0.5) * step);
+
+  // 여러 바퀴 추가
+  const spins = randInt(5, 8);
+  const start = rouletteAngle;
+  const end = target + spins*(Math.PI*2);
+
+  const duration = 2600; // ms
+  const t0 = performance.now();
+
+  return new Promise((resolve)=>{
+    function frame(now){
+      const t = Math.min(1, (now - t0)/duration);
+      const e = easeOutCubic(t);
+      rouletteAngle = start + (end - start) * e;
+      drawRouletteWheel(N, rouletteAngle);
+
+      if(t < 1) requestAnimationFrame(frame);
+      else{
+        rouletteAngle = normalizeAngle(rouletteAngle);
+        drawRouletteWheel(N, rouletteAngle);
+        setCountdown("");
+        setStageBadge("ROULETTE RESULT");
+        resolve();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+/* ====================== PLAY ====================== */
+async function play(){
+  if(busy) return;
+  if(!state.started) return;
+
+  const gid = state.selectedGameId;
+  if(!gid){ alert("게임을 선택해줘."); return; }
+
+  const bet = Math.floor(Number(betInput.value));
+  if(!Number.isFinite(bet) || bet <= 0){ alert("베팅 금액을 올바르게 입력해줘."); return; }
+  if(bet > state.money){ alert("현재 금액보다 크게 베팅할 수 없어."); return; }
+
+  // 첫 플레이 때 음악 자동 시도
+  if(!musicOn){
+    try { await audio.play(); musicOn=true; btnMusic.textContent="🔇 음악 끄기"; btnMusic2.textContent="🔇 음악 끄기"; }
+    catch(_e){ /* 사용자가 버튼으로 켜도 됨 */ }
+  }
+
+  busy = true;
+  btnPlay.disabled = true;
+  btnAllIn.disabled = true;
+  optionSelect.disabled = true;
+  betInput.disabled = true;
+  rouletteN.disabled = true;
+
+  const g = gamesById[gid];
+  const optVal = optionSelect.value;
+
+  let resolved, opt = null;
+
+  if(g.kind==="dice"){
+    opt = g.options().find(x=>x.value===optVal);
+    resolved = g.resolve({bet, opt});
+    await animateDiceToFace(resolved.roll);
+  }else{
+    const N = g.getN();
+    resolved = g.resolve({bet, optVal});
+    // 룰렛은 “진짜 그린 휠”을 돌리고 결과값으로 정확히 멈춤
+    await animateRouletteToResult(resolved.roll, N);
+  }
+
+  // 적용
+  state.money = Math.floor(state.money + resolved.delta);
+  state.plays += 1;
+  state.peakMoney = Math.max(state.peakMoney, state.money);
+
+  // 로그 텍스트
+  let selectionText, resultText;
+
+  if(g.kind==="dice"){
+    selectionText = `1~${opt.n} (성공확률 ${(opt.pWin*100).toFixed(1)}%)`;
+    resultText = `주사위 ${resolved.roll} → ${resolved.win ? "성공" : "실패"}`;
+  }else{
+    const N = g.getN();
+    const p = 1/N;
+    selectionText = `N=${N}, 숫자 ${optVal} (성공확률 ${(p*100).toFixed(2)}%)`;
+    resultText = `룰렛 ${resolved.roll} → ${resolved.win ? "성공" : "실패"}`;
+  }
+
+  state.logs.push({
+    t: nowTime(),
+    game: g.name,
+    opt: selectionText,
+    bet,
+    result: resultText,
+    delta: resolved.delta,
+    balance: state.money
+  });
+
+  save();
+  renderAll();
+
+  // 결과 모달
+  if(resolved.win){
+    openModal({
+      win: true,
+      amount: resolved.winProfit,
+      title: "대박!!",
+      pill: "WIN",
+      desc: `${resultText}\n베팅 ${KRW(bet)}\n이익 +${KRW(resolved.winProfit)}\n잔액 ${KRW(state.money)}`
+    });
+  }else{
+    openModal({
+      win: false,
+      amount: 0,
+      title: "아쉽다…",
+      pill: "LOSE",
+      desc: `${resultText}\n베팅 ${KRW(bet)}\n잔액 ${KRW(state.money)}`
+    });
+  }
+
+  // 돈 0이면 게임오버
+  if(state.money <= 0){
+    await sleep(120);
+    showGameOver();
+  }
+
+  btnPlay.disabled = false;
+  btnAllIn.disabled = false;
+  optionSelect.disabled = false;
+  betInput.disabled = false;
+  rouletteN.disabled = false;
+  busy = false;
+}
+
+btnPlay.addEventListener("click", play);
+btnPlay.addEventListener("touchend", (e)=>{ e.preventDefault(); play(); }, {passive:false});
+btnAllIn.addEventListener("click", ()=>{ betInput.value = String(state.money || 0); });
+btnAllIn.addEventListener("touchend", (e)=>{ e.preventDefault(); betInput.value = String(state.money || 0); }, {passive:false});
+
+btnReset.addEventListener("click", ()=>{ if(confirm("정말 초기화할겨? (지갑/로그 전부 삭제)")) hardReset(); });
+btnExport.addEventListener("click", ()=>{
+  const payload = { exportedAt: new Date().toISOString(), ...state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "beomseo_casino_logs.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+btnRestart.addEventListener("click", ()=>{ localStorage.removeItem(STORAGE_KEY); location.reload(); });
+
+btnEnter2.addEventListener("click", ()=>enterCasinoWithMoney(startMoney2.value));
+btnEnter2.addEventListener("touchend", (e)=>{ e.preventDefault(); enterCasinoWithMoney(startMoney2.value); }, {passive:false});
+startMoney2.addEventListener("keydown", (e)=>{ if(e.key==="Enter") enterCasinoWithMoney(startMoney2.value); });
+
+/* ====================== GAME SELECT ====================== */
+function selectGame(id){
+  state.selectedGameId = id;
+  save();
+  renderAll();
+  setRulesFromCurrent();
+}
+
+/* ====================== INIT ====================== */
+load();
+if(!state.selectedGameId && games.length) state.selectedGameId = games[0].id;
+
+renderAll();
+setRulesFromCurrent();
+
+if(!state.started){
+  showStartScreen();
+}else{
+  hideStartScreen();
+  if(state.money <= 0) showGameOver();
+}
+</script>
+</body>
+</html>
